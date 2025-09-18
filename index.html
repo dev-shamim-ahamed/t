@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chamet Discover</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #8b2de3;
+      --primary-gradient: linear-gradient(135deg, #ff6bcb, #8b2de3);
+      --primary-light: #d9b8ff;
+      --secondary: #ff6bcb;
+      --dark: #1a1a1a;
+      --light: #fafafa;
+      --gray: #777;
+      --card-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body { 
+      background: var(--light); 
+      font-family: 'Inter', sans-serif;
+      color: var(--dark);
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--primary-gradient);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    
+    #splash.hidden { 
+      opacity: 0; 
+      pointer-events: none; 
+      transform: scale(0.98); 
+    }
+
+    .splash-logo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      animation: pulse 1.5s infinite alternate;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+
+    .splash-title { 
+      font-size: 28px; 
+      font-weight: 700; 
+      margin-bottom: 5px;
+    }
+    
+    .splash-sub { 
+      opacity: 0.9; 
+      font-weight: 300;
+    }
+
+    /* Main App */
+    #app {
+      max-width: 820px;
+      margin: 0 auto;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    
+    #app.active {
+      opacity: 1;
+    }
+
+    /* Header */
+    .top-nav-container {
+      transition: opacity 0.3s ease, height 0.3s ease;
+    }
+    
+    .top-tabs {
+      display: flex;
+      gap: 1.8rem;
+      font-weight: 600;
+      padding: 1rem 0;
+      font-size: 1.05rem;
+    }
+    
+    .top-tabs .nav-item {
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+      color: var(--gray);
+    }
+    
+    .top-tabs .nav-item:hover {
+      color: var(--dark);
+    }
+    
+    .top-tabs .nav-item.active { 
+      color: var(--primary); 
+    }
+    
+    .top-tabs .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    /* Filter Chips */
+    .chips-container {
+      display: flex;
+      overflow-x: auto;
+      padding: 0.5rem 0;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+    }
+    
+    .chips-container::-webkit-scrollbar {
+      display: none;
+    }
+    
+    .chip {
+      background: #f2f2f6;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      margin-right: 0.6rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .chip:hover { 
+      background: #e6e6f2; 
+    }
+    
+    .chip.active {
+      background: var(--primary-gradient);
+      color: white;
+    }
+
+    /* Masonry Grid */
+    .masonry { 
+      column-count: 2; 
+      column-gap: 14px; 
+    }
+    
+    @media (min-width: 768px) { 
+      .masonry { 
+        column-count: 3; 
+      } 
+    }
+
+    .card-masonry {
+      display: inline-block;
+      width: 100%;
+      margin: 0 0 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    
+    .card-masonry:hover { 
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+    }
+    
+    .card-masonry img { 
+      width: 100%; 
+      aspect-ratio: 3/4; 
+      object-fit: cover; 
+      transition: transform 0.5s ease;
+    }
+    
+    .card-masonry:hover img {
+      transform: scale(1.05);
+    }
+    
+    .meta { 
+      padding: 0.8rem; 
+      position: relative;
+    }
+    
+    .level {
+      background: linear-gradient(90deg, #ffdbf0, #ffe5b8);
+      color: #5b1b5a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    
+    .call-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 10px rgba(139, 45, 227, 0.3);
+    }
+    
+    .call-button:hover {
+      transform: scale(1.1);
+    }
+    
+    .card-caption {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .online-indicator {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #4cd964;
+      border: 2px solid white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      width: calc(100% - 32px);
+      max-width: 820px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 22px;
+      padding: 12px 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1500;
+      backdrop-filter: blur(10px);
+    }
+    
+    .nav-item { 
+      text-align: center; 
+      color: #777; 
+      cursor: pointer; 
+      transition: var(--transition);
+      padding: 5px;
+      border-radius: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    
+    .nav-item span {
+      font-size: 0.7rem;
+    }
+    
+    .nav-item.active, .nav-item:hover { 
+      color: var(--primary); 
+      background: rgba(139, 45, 227, 0.08);
+    }
+    
+    .center-plus {
+      background: var(--primary-gradient);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 28px;
+      box-shadow: 0 10px 24px rgba(139, 45, 227, 0.35);
+      transform: translateY(-10px);
+      cursor: pointer;
+      transition: var(--transition);
+      z-index: 10;
+    }
+    
+    .center-plus:hover {
+      transform: translateY(-10px) scale(1.05);
+    }
+
+    /* Profile Page */
+    .page {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .page.active {
+      display: block;
+      opacity: 1;
+    }
+    
+    .profile-header { 
+      background: linear-gradient(180deg, #c49fff, #fff); 
+      text-align: center; 
+      padding: 2rem 1rem; 
+      border-radius: 0 0 18px 18px; 
+      margin-bottom: 1rem;
+    }
+    
+    .profile-header img { 
+      width: 90px; 
+      height: 90px; 
+      border-radius: 50%; 
+      object-fit: cover; 
+      border: 3px solid #fff; 
+      box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    }
+    
+    .profile-header h5 { 
+      margin-top: 0.8rem; 
+      font-weight: 600; 
+    }
+    
+    .profile-badges span { 
+      display: inline-block; 
+      background: #f1f1f1; 
+      padding: 0.25rem 0.75rem; 
+      border-radius: 20px; 
+      font-size: 0.85rem; 
+      margin: 0.25rem;
+    }
+    
+    .profile-stats { 
+      display: flex; 
+      justify-content: space-around; 
+      margin-top: 1rem; 
+    }
+    
+    .profile-stats div { 
+      text-align: center; 
+      font-size: 0.9rem; 
+    }
+    
+    .profile-stats div strong { 
+      display: block; 
+      font-size: 1.1rem; 
+    }
+    
+    .info-cards { 
+      margin: 1rem; 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 1rem; 
+    }
+    
+    .info-card { 
+      background: #fff; 
+      border-radius: 14px; 
+      padding: 1rem; 
+      box-shadow: 0 4px 12px rgba(0,0,0,.06); 
+      text-align: center; 
+      transition: var(--transition);
+    }
+    
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(0,0,0,.1);
+    }
+    
+    .info-card h6 { 
+      margin: 0; 
+      font-size: 0.9rem; 
+      font-weight: 600; 
+    }
+    
+    .info-card p { 
+      margin: 0; 
+      font-size: 0.85rem; 
+      color: #777; 
+    }
+    
+    .menu-list { 
+      background: #fff; 
+      border-radius: 14px; 
+      margin: 1rem; 
+      box-shadow: 0 4px 12px rgba(0,0,0,.06); 
+      overflow: hidden;
+    }
+    
+    .menu-list .item { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 1rem; 
+      border-bottom: 1px solid #eee; 
+      cursor: pointer; 
+      transition: var(--transition);
+    }
+    
+    .menu-list .item:hover {
+      background: #f9f9f9;
+    }
+    
+    .menu-list .item:last-child { 
+      border-bottom: none; 
+    }
+    
+    .menu-list .item span { 
+      font-size: 0.95rem; 
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    /* Loading Animation */
+    .loading {
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .loading-dots {
+      display: flex;
+      gap: 5px;
+    }
+    
+    .loading-dots div {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: bounce 1.5s infinite ease-in-out;
+    }
+    
+    .loading-dots div:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .loading-dots div:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    /* Floating Action Button */
+    .floating-action {
+      position: fixed;
+      right: 20px;
+      bottom: 90px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary-gradient);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(139, 45, 227, 0.3);
+      cursor: pointer;
+      z-index: 1000;
+      transition: var(--transition);
+    }
+    
+    .floating-action:hover {
+      transform: scale(1.1);
+    }
+
+    /* Live Page Styles - TikTok-like Feed */
+    #livePage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 1000;
+      overflow: hidden;
+      display: none;
+    }
+    
+    #livePage.active {
+      display: block;
+    }
+    
+    .video-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .video-feed {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      scroll-behavior: smooth;
+    }
+    
+    .video-item {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      scroll-snap-align: start;
+      overflow: hidden;
+    }
+    
+    .video-player {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .video-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 20px;
+      color: white;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+      z-index: 10;
+    }
+    
+    .video-info {
+      margin-bottom: 15px;
+    }
+    
+    .video-creator {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    
+    .creator-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid white;
+      margin-right: 10px;
+    }
+    
+    .creator-name {
+      font-weight: 600;
+      font-size: 16px;
+    }
+    
+    .video-description {
+      font-size: 14px;
+      margin-bottom: 10px;
+      max-width: 70%;
+    }
+    
+    .video-sound {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+    
+    .video-actions {
+      position: absolute;
+      right: 15px;
+      bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .action-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: white;
+    }
+    
+    .action-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
+    
+    .action-count {
+      font-size: 12px;
+    }
+    
+    .like-button .action-icon {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .like-button.active .action-icon {
+      background: rgba(255, 59, 92, 0.2);
+    }
+    
+    .like-button.active i {
+      fill: #ff3b5c;
+      color: #ff3b5c;
+    }
+    
+    .live-indicator {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(255, 0, 0, 0.7);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .live-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: white;
+      animation: pulseLive 1.5s infinite;
+    }
+    
+    @keyframes pulseLive {
+      0% { opacity: 1; }
+      50% { opacity: 0.4; }
+      100% { opacity: 1; }
+    }
+    
+    .viewer-count {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .close-live {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 20;
+      color: white;
+      background: rgba(0, 0, 0, 0.4);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    .video-controls {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .video-item:hover .video-controls {
+      opacity: 1;
+    }
+    
+    .play-pause {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+      z-index: 15;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <div class="splash-logo">
+    <svg viewBox="0 0 64 64" width="50" height="50" fill="white">
+      <circle cx="32" cy="22" r="12"/>
+      <path d="M12 46c3-5 10-10 20-10s17 5 20 10v6H12v-6z"/>
+      <circle cx="32" cy="22" r="4" fill="#a12ee6"/>
+    </svg>
+  </div>
+  <div class="splash-title">Chamet</div>
+  <div class="splash-sub">Make chat borderless</div>
+</div>
+
+<div class="container py-3" id="app" style="max-width:820px;">
+  <!-- Header - Moved outside of pages -->
+  <div class="top-nav-container" id="topNav">
+    <header class="d-flex justify-content-between align-items-center">
+      <div class="top-tabs">
+        <div id="tab-nearby" class="nav-item">Nearby</div>
+        <div id="tab-discover" class="nav-item active">Discover</div>
+        <div id="tab-friends" class="nav-item">Friends</div>
+      </div>
+      <div class="d-flex align-items-center">
+        <i data-lucide="search" class="me-3" style="cursor:pointer;"></i>
+        <i data-lucide="bar-chart-2" style="cursor:pointer;"></i>
+      </div>
+    </header>
+  </div>
+
+  <!-- Discover Page (Default) -->
+  <div id="discoverPage" class="page active">
+    <!-- Filters -->
+    <div class="my-2">
+      <div class="chips-container">
+        <div class="chip active">All <i data-lucide="chevron-down" width="14"></i></div>
+        <div class="chip">BGD</div>
+        <div class="chip">IND</div>
+        <div class="chip">Bengali</div>
+        <div class="chip">Lv5+</div>
+        <div class="chip">Girls</div>
+        <div class="chip">Online</div>
+        <div class="chip">New</div>
+      </div>
+    </div>
+
+    <!-- Feed -->
+    <main class="mt-2">
+      <div class="masonry" id="feed"></div>
+      <div class="loading">
+        <div class="loading-dots">
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Profile Page -->
+  <div id="profilePage" class="page">
+    <div class="profile-header">
+      <img src="https://i.ibb.co/0QpY0QJ/avatar.jpg" alt="User">
+      <h5>Macaron490434</h5>
+      <div class="profile-badges">
+        <span>🇧🇩 Bangladesh</span>
+        <span>🌐 English</span>
+      </div>
+      <div class="profile-stats">
+        <div><strong>0</strong> Friends</div>
+        <div><strong>0</strong> Following</div>
+        <div><strong>0</strong> Followers</div>
+      </div>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card"><h6>My Diamonds</h6><p>0</p></div>
+      <div class="info-card"><h6>My Beans</h6><p>0</p></div>
+    </div>
+
+    <div class="menu-list">
+      <div class="item"><span><i data-lucide="message-circle" width="18"></i> Messages</span> <i data-lucide="chevron-right"></i></div>
+      <div class="item"><span><i data-lucide="star" width="18"></i> My Level</span> <span>Lv0</span></div>
+      <div class="item"><span><i data-lucide="mail" width="18"></i> My Invitation</span> <i data-lucide="chevron-right"></i></div>
+      <div class="item"><span><i data-lucide="clipboard-list" width="18"></i> My Tasks</span> <span>0</span></div>
+      <div class="item"><span><i data-lucide="user" width="18"></i> My Profile</span> <i data-lucide="chevron-right"></i></div>
+      <div class="item"><span><i data-lucide="settings" width="18"></i> Settings</span> <i data-lucide="chevron-right"></i></div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Page (TikTok-style Video Feed) -->
+<div id="livePage">
+  <div class="close-live" id="closeLive">
+    <i data-lucide="x" width="20"></i>
+  </div>
+  <div class="video-feed" id="videoFeed">
+    <!-- Videos will be dynamically inserted here -->
+  </div>
+</div>
+
+<!-- Floating Action Button -->
+<div class="floating-action">
+  <i data-lucide="filter" width="24"></i>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <div class="nav-item active">
+    <i data-lucide="heart"></i>
+    <span>Discover</span>
+  </div>
+  <div class="nav-item">
+    <i data-lucide="users"></i>
+    <span>Friends</span>
+  </div>
+  <div class="center-plus"><i data-lucide="plus"></i></div>
+  <div class="nav-item" id="nav-live">
+    <i data-lucide="video"></i>
+    <span>Live</span>
+  </div>
+  <div class="nav-item" id="nav-profile">
+    <i data-lucide="user"></i>
+    <span>Profile</span>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Activate Lucide icons
+  lucide.createIcons();
+
+  // Splash Screen
+  const splash = document.getElementById('splash');
+  const app = document.getElementById('app');
+  
+  function hideSplash() {
+    splash.classList.add('hidden');
+    setTimeout(() => { 
+      splash.style.display = 'none'; 
+      app.style.display = 'block';
+      setTimeout(() => app.classList.add('active'), 50);
+    }, 500);
+  }
+  
+  setTimeout(hideSplash, 2000);
+  splash.addEventListener('click', hideSplash);
+
+  // Page Navigation
+  const pages = {
+    discover: document.getElementById('discoverPage'),
+    profile: document.getElementById('profilePage'),
+    live: document.getElementById('livePage')
+  };
+  
+  const navItems = {
+    discover: document.querySelector('.top-tabs .nav-item.active'),
+    profile: document.getElementById('nav-profile'),
+    live: document.getElementById('nav-live')
+  };
+  
+  const topNav = document.getElementById('topNav');
+  
+  function showPage(pageName) {
+    // Hide all pages
+    Object.values(pages).forEach(page => page.classList.remove('active'));
+    
+    // Show selected page
+    pages[pageName].classList.add('active');
+    
+    // Update nav items
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.classList.remove('active');
+    });
+    
+    if (navItems[pageName]) {
+      navItems[pageName].classList.add('active');
+    }
+    
+    // Show/hide top navigation based on page
+    if (pageName === 'profile' || pageName === 'live') {
+      topNav.style.display = 'none';
+    } else {
+      topNav.style.display = 'block';
+    }
+    
+    // If showing live page, initialize video feed
+    if (pageName === 'live') {
+      initializeVideoFeed();
+    }
+  }
+  
+  // Event listeners for navigation
+  navItems.profile.addEventListener('click', () => showPage('profile'));
+  navItems.live.addEventListener('click', () => showPage('live'));
+  document.getElementById('tab-discover').addEventListener('click', () => showPage('discover'));
+  document.getElementById('tab-nearby').addEventListener('click', () => showPage('discover'));
+  document.getElementById('tab-friends').addEventListener('click', () => showPage('discover'));
+  
+  // Close live page
+  document.getElementById('closeLive').addEventListener('click', () => {
+    showPage('discover');
+    pauseAllVideos();
+  });
+
+  // Feed cards
+  const feed = document.getElementById('feed');
+  const sample = [
+    {img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&q=60', level: 'Lv6', caption: 'কলে আসো মাথা নষ্ট করে দিবো', online: true},
+    {img: 'https://images.unsplash.com/photo-1546868871-7041f2a55e5f?w=800&q=60', level: 'Lv5', caption: 'Just call mee😍😍', online: true},
+    {img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=60', level: 'Lv4', caption: 'উপরে নিচে সব দেখাইবন', online: false},
+    {img: 'https://images.unsplash.com/photo-1524503033411-c9566986fc8f?w=800&q=60', level: 'Lv5', caption: 'কল নি পো ছিলে ❤️', online: true},
+    {img: 'https://images.unsplash.com/photo-1506869640319-fe1a24fd76dc?w=800&q=60', level: 'Lv3', caption: 'Hi! Free random chat', online: true},
+    {img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&q=60', level: 'Lv7', caption: 'Let\'s have fun together!', online: true},
+    {img: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db1604?w=800&q=60', level: 'Lv2', caption: 'New here, be nice 😊', online: false},
+    {img: 'https://images.unsplash.com/photo-1519764622345-23439dd774f7?w=800&q=60', level: 'Lv8', caption: 'Professional talker 😎', online: true}
+  ];
+  
+  function generateFeed() {
+    feed.innerHTML = '';
+    
+    for(let i = 0; i < 15; i++) {
+      const item = sample[i % sample.length];
+      const card = document.createElement('div');
+      card.className = 'card-masonry';
+      card.innerHTML = `
+        <img src="${item.img}&rand=${i}" alt="profile">
+        ${item.online ? '<div class="online-indicator"></div>' : ''}
+        <div class="meta">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="level">${item.level}</span>
+            <div class="call-button">
+              <i data-lucide="phone" width="16"></i>
+            </div>
+          </div>
+          <div class="card-caption mt-2">${item.caption}</div>
+        </div>`;
+      feed.appendChild(card);
+    }
+    
+    // Reinitialize icons for new elements
+    lucide.createIcons();
+    
+    // Add click event to cards
+    document.querySelectorAll('.card-masonry').forEach(card => {
+      card.addEventListener('click', () => {
+        card.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+          card.style.transform = '';
+        }, 100);
+        // In a real app, this would open a profile/details view
+        console.log('Card clicked');
+      });
+    });
+  }
+  
+  // Initialize feed
+  generateFeed();
+  
+  // Simulate loading more content
+  setTimeout(() => {
+    document.querySelector('.loading').style.display = 'none';
+  }, 1500);
+  
+  // Chip filter functionality
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      // Toggle active state
+      if (chip.classList.contains('active')) {
+        chip.classList.remove('active');
+      } else {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      }
+      
+      // In a real app, this would filter the content
+      console.log('Filter changed');
+    });
+  });
+  
+  // Plus button functionality
+  document.querySelector('.center-plus').addEventListener('click', () => {
+    // Animation
+    const plusBtn = document.querySelector('.center-plus');
+    plusBtn.style.transform = 'translateY(-10px) scale(0.95)';
+    setTimeout(() => {
+      plusBtn.style.transform = 'translateY(-10px)';
+    }, 100);
+    
+    // In a real app, this would open a creation modal
+    console.log('Plus button clicked');
+  });
+
+  // Live Video Feed Functionality
+  const videoFeed = document.getElementById('videoFeed');
+  const videoData = [
+    {
+      video: 'https://videos.pexels.com/video-files/3015520/3015520-hd_1920_1080_30fps.mp4',
+      creator: 'Jessica99',
+      avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=face',
+      description: 'Having fun with my new friends! #live #fun',
+      sound: 'Original Sound - Jessica99',
+      likes: '12.5K',
+      comments: '1.2K',
+      shares: '450',
+      viewers: '2.4K'
+    },
+    {
+      video: 'https://videos.pexels.com/video-files/3955355/3955355-sd_640_360_30fps.mp4',
+      creator: 'Sophia_Lee',
+      avatar: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=200&h=200&fit=crop&crop=face',
+      description: 'Late night chat with everyone 🌙',
+      sound: 'Chill Vibes - Sophia_Lee',
+      likes: '8.7K',
+      comments: '985',
+      shares: '321',
+      viewers: '1.8K'
+    },
+    {
+      video: 'https://videos.pexels.com/video-files/3335517/3335517-hd_1920_1080_25fps.mp4',
+      creator: 'EmmaTv',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=face',
+      description: 'Q&A session - Ask me anything!',
+      sound: 'Trending #12 - EmmaTv',
+      likes: '15.2K',
+      comments: '2.3K',
+      shares: '876',
+      viewers: '3.1K'
+    }
+  ];
+
+  function initializeVideoFeed() {
+    videoFeed.innerHTML = '';
+    
+    videoData.forEach((data, index) => {
+      const videoItem = document.createElement('div');
+      videoItem.className = 'video-item';
+      videoItem.innerHTML = `
+        <video class="video-player" loop preload="auto" poster="https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400&q=80">
+          <source src="${data.video}" type="video/mp4">
+        </video>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <div class="live-indicator"><div class="live-pulse"></div> LIVE</div>
+        <div class="viewer-count"><i data-lucide="eye" width="14"></i> ${data.viewers}</div>
+        <div class="video-controls">
+          <div class="play-pause">
+            <i data-lucide="play" width="30"></i>
+          </div>
+        </div>
+        <div class="video-overlay">
+          <div class="video-info">
+            <div class="video-creator">
+              <img src="${data.avatar}" class="creator-avatar" alt="${data.creator}">
+              <div class="creator-name">${data.creator}</div>
+            </div>
+            <div class="video-description">${data.description}</div>
+            <div class="video-sound">
+              <i data-lucide="music" width="14"></i> ${data.sound}
+            </div>
+          </div>
+        </div>
+        <div class="video-actions">
+          <div class="action-button like-button">
+            <div class="action-icon">
+              <i data-lucide="heart" width="24"></i>
+            </div>
+            <div class="action-count">${data.likes}</div>
+          </div>
+          <div class="action-button">
+            <div class="action-icon">
+              <i data-lucide="message-circle" width="24"></i>
+            </div>
+            <div class="action-count">${data.comments}</div>
+          </div>
+          <div class="action-button">
+            <div class="action-icon">
+              <i data-lucide="share" width="24"></i>
+            </div>
+            <div class="action-count">${data.shares}</div>
+          </div>
+        </div>
+      `;
+      videoFeed.appendChild(videoItem);
+    });
+    
+    // Reinitialize icons
+    lucide.createIcons();
+    
+    // Setup video interactions
+    setupVideoInteractions();
+    
+    // Auto-play first video
+    setTimeout(() => {
+      const firstVideo = document.querySelector('.video-player');
+      if (firstVideo) {
+        firstVideo.play();
+        setupProgressBar(firstVideo);
+      }
+    }, 300);
+  }
+
+  function setupVideoInteractions() {
+    const videos = document.querySelectorAll('.video-player');
+    const videoItems = document.querySelectorAll('.video-item');
+    const likeButtons = document.querySelectorAll('.like-button');
+    const playButtons = document.querySelectorAll('.play-pause');
+    
+    // Like button functionality
+    likeButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        button.classList.toggle('active');
+        
+        const countEl = button.querySelector('.action-count');
+        let count = parseInt(countEl.textContent.replace('K', '000'));
+        if (button.classList.contains('active')) {
+          count += 1;
+        } else {
+          count -= 1;
+        }
+        
+        // Format count (e.g., 12500 becomes 12.5K)
+        countEl.textContent = count >= 1000 ? (count/1000).toFixed(1) + 'K' : count;
+      });
+    });
+    
+    // Play/pause functionality
+    playButtons.forEach((button, index) => {
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlayPause(videos[index], button);
+      });
+    });
+    
+    // Video click to play/pause
+    videos.forEach((video, index) => {
+      video.addEventListener('click', () => {
+        togglePlayPause(video, playButtons[index]);
+      });
+    });
+    
+    // Setup intersection observer for auto-play
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const video = entry.target.querySelector('.video-player');
+        const playButton = entry.target.querySelector('.play-pause i');
+        
+        if (entry.isIntersecting) {
+          video.play().catch(e => console.log('Auto-play prevented:', e));
+          if (playButton) {
+            playButton.setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+          }
+        } else {
+          video.pause();
+          if (playButton) {
+            playButton.setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+          }
+        }
+      });
+    }, { threshold: 0.6 });
+    
+    videoItems.forEach(item => observer.observe(item));
+  }
+
+  function togglePlayPause(video, button) {
+    const icon = button.querySelector('i');
+    if (video.paused) {
+      video.play();
+      icon.setAttribute('data-lucide', 'pause');
+    } else {
+      video.pause();
+      icon.setAttribute('data-lucide', 'play');
+    }
+    lucide.createIcons();
+  }
+
+  function setupProgressBar(video) {
+    const progressFill = video.parentElement.querySelector('.progress-fill');
+    
+    video.addEventListener('timeupdate', () => {
+      const percent = (video.currentTime / video.duration) * 100;
+      progressFill.style.width = percent + '%';
+    });
+  }
+
+  function pauseAllVideos() {
+    document.querySelectorAll('.video-player').forEach(video => {
+      video.pause();
+    });
+  }
+</script>
+</body>
+</html>
